@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mega Oyun Portalı v2</title>
+    <style>
+        body { font-family: sans-serif; background: #0f0c29; color: white; text-align: center; }
+        .grid-container { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); 
+            gap: 15px; padding: 20px; 
+        }
+        .game-card { 
+            background: #24243e; border: 2px solid #302b63; 
+            padding: 20px; border-radius: 10px; cursor: pointer; 
+        }
+        .game-card:hover { border-color: #00d2ff; background: #302b63; }
+        
+        /* Oyun Ekranı Katmanı */
+        #overlay { 
+            display: none; position: fixed; top: 0; left: 0; 
+            width: 100%; height: 100%; background: rgba(0,0,0,0.95); 
+            flex-direction: column; align-items: center; justify-content: center; 
+        }
+        canvas { background: #000; border: 2px solid #00d2ff; display: none; }
+        #click-game { display: none; font-size: 24px; }
+        .btn { margin-top: 20px; padding: 10px 20px; cursor: pointer; background: #e94560; color: white; border: none; }
+    </style>
+</head>
+<body>
+
+    <h1>🎮 20 Oyunluk Portal</h1>
+    <div class="grid-container" id="gameGrid"></div>
+
+    <div id="overlay">
+        <h2 id="gameTitle">Oyun Yükleniyor...</h2>
+        <canvas id="snakeCanvas" width="300" height="300"></canvas>
+        <div id="click-game">
+            <button onclick="scoreUp()" style="padding: 30px; font-size: 20px;">TIKLA! 🖱️</button>
+            <p>Skor: <span id="scoreVal">0</span></p>
+        </div>
+        <button class="btn" onclick="exitGame()">Kapat ve Dön</button>
+    </div>
+
+    <script>
+        const grid = document.getElementById('gameGrid');
+        const overlay = document.getElementById('overlay');
+        const snakeCanvas = document.getElementById('snakeCanvas');
+        const clickGameDiv = document.getElementById('click-game');
+
+        // 20 Oyun Kartı Oluştur
+        for (let i = 1; i <= 20; i++) {
+            let card = document.createElement('div');
+            card.className = 'game-card';
+            card.innerHTML = `<h3>Oyun ${i}</h3><p>${i === 1 ? 'Yılan' : (i === 2 ? 'Tıklama' : 'Yakında')}</p>`;
+            card.onclick = () => loadGame(i);
+            grid.appendChild(card);
+        }
+
+        function loadGame(id) {
+            overlay.style.display = 'flex';
+            snakeCanvas.style.display = 'none';
+            clickGameDiv.style.display = 'none';
+
+            if (id === 1) {
+                document.getElementById('gameTitle').innerText = "Yılan Oyunu (Ok Tuşları)";
+                snakeCanvas.style.display = 'block';
+                startSnake();
+            } else if (id === 2) {
+                document.getElementById('gameTitle').innerText = "Tıklama Yarışı";
+                clickGameDiv.style.display = 'block';
+            } else {
+                document.getElementById('gameTitle').innerText = "Oyun " + id + " Henüz Yapım Aşamasında!";
+            }
+        }
+
+        function exitGame() {
+            location.reload(); // En basit temizleme yöntemi
+        }
+
+        // --- YILAN OYUNU MANTIĞI ---
+        function startSnake() {
+            const ctx = snakeCanvas.getContext("2d");
+            let s = [{x:10, y:10}], f = {x:5, y:5}, d = 'R';
+            
+            document.onkeydown = e => {
+                if(e.key === "ArrowUp") d = 'U';
+                if(e.key === "ArrowDown") d = 'D';
+                if(e.key === "ArrowLeft") d = 'L';
+                if(e.key === "ArrowRight") d = 'R';
+            };
+
+            const gameLoop = setInterval(() => {
+                let head = {...s[0]};
+                if(d === 'U') head.y--; if(d === 'D') head.y++;
+                if(d === 'L') head.x--; if(d === 'R') head.x++;
+                
+                s.unshift(head);
+                if(head.x === f.x && head.y === f.y) {
+                    f = {x: Math.floor(Math.random()*15), y: Math.floor(Math.random()*15)};
+                } else { s.pop(); }
+
+                ctx.fillStyle = "black"; ctx.fillRect(0,0,300,300);
+                ctx.fillStyle = "lime"; s.forEach(p => ctx.fillRect(p.x*20, p.y*20, 18, 18));
+                ctx.fillStyle = "red"; ctx.fillRect(f.x*20, f.y*20, 18, 18);
+            }, 150);
+        }
+
+        let score = 0;
+        function scoreUp() {
+            score++;
+            document.getElementById('scoreVal').innerText = score;
+        }
+    </script>
+</body>
+</html>
